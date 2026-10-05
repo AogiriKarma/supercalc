@@ -11,7 +11,7 @@ demarrer)
 	exec swayidle -w \
 		timeout "$verrou" "$qs ipc call session verrouiller" \
 		timeout "$ecrans" 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
-		before-sleep "$qs ipc call session verrouiller"
+		before-sleep "timeout 5 $qs ipc call session verrouiller"
 	;;
 arreter) pkill -x swayidle ;;
 basculer)
