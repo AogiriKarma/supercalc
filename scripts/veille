@@ -5,13 +5,17 @@
 qs="qs -c supercalc"
 verrou=${SUPERCALC_VERROU:-600}
 ecrans=${SUPERCALC_ECRANS:-720}
+# Verrouillage avant suspension : swaylock et pas le verrou quickshell. La surface
+# de session-lock de quickshell ne survit pas a la suspension — au reveil sway la
+# declare abandonnee et peint les ecrans en rouge, session inaccessible.
+verrouillage_veille=${SUPERCALC_VERROU_VEILLE:-"swaylock -f -c 082733"}
 case "${1:-demarrer}" in
 demarrer)
 	pgrep -x swayidle >/dev/null && exit 0
 	exec swayidle -w \
 		timeout "$verrou" "$qs ipc call session verrouiller" \
 		timeout "$ecrans" 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
-		before-sleep "timeout 5 $qs ipc call session verrouiller"
+		before-sleep "$verrouillage_veille"
 	;;
 arreter) pkill -x swayidle ;;
 basculer)

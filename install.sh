@@ -13,7 +13,7 @@ config="${XDG_CONFIG_HOME:-$HOME/.config}"
 donnees="${XDG_DATA_HOME:-$HOME/.local/share}"
 
 # Arch packages (extra repository): required first, then optional
-indispensables="sway quickshell foot grim slurp wl-clipboard cliphist jq libnotify xdg-utils xdg-user-dirs wireplumber"
+indispensables="sway quickshell swaylock foot grim slurp wl-clipboard cliphist jq libnotify xdg-utils xdg-user-dirs wireplumber"
 facultatifs="swayidle brightnessctl playerctl wf-recorder wlsunset power-profiles-daemon networkmanager bluez ttf-monofur-nerd"
 # Only needed to REGENERATE the generated files (fond/fond.jpg, fond/atlas.png,
 # transfert/guerriers/). Those are committed, so none of this is required to install or to run
