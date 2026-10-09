@@ -17,6 +17,18 @@ selection() {
 		slurp "$@" -b 02080ca0 -c d4f4ffff -s 2f86b033 -B 6cc6e640 -w 2
 }
 
+# slurp renvoie une geometrie meme pour un simple clic — un rectangle de 1x2 px —
+# et sort avec le code 0, donc « || exit 0 » ne protege de rien. Sans ce controle
+# grim ecrit un PNG de 70 octets a chaque clic rate, ce qui arrive sans cesse en
+# jeu ou l'on clique par reflexe.
+zone_valide() { # $1 geometrie slurp « X,Y LxH »
+	dim=${1##* }
+	larg=${dim%%x*}
+	haut=${dim##*x}
+	case "$larg$haut" in *[!0-9]* | "") return 1 ;; esac
+	[ "$larg" -ge 16 ] && [ "$haut" -ge 16 ]
+}
+
 annoncer() { # $1 file, $2 title
 	action="$(notify-send -a grim -i "$1" -A ouvrir=Ouvrir -A dossier=Dossier "$2" "$(basename "$1") · copiée dans le presse-papiers" || true)"
 	case "$action" in
@@ -28,6 +40,7 @@ annoncer() { # $1 file, $2 title
 case "${1:-zone}" in
 zone)
 	zone="$(selection)" || exit 0
+	zone_valide "$zone" || { notify-send -a grim -t 2000 "Capture annulée" "sélection trop petite"; exit 0; }
 	fichier="$dossier/$horodatage.png"
 	grim -g "$zone" "$fichier"
 	wl-copy --type image/png < "$fichier"
@@ -46,6 +59,7 @@ video)
 		exit 0
 	fi
 	zone="$(selection)" || exit 0
+	zone_valide "$zone" || { notify-send -a wf-recorder -t 2000 "Enregistrement annulé" "sélection trop petite"; exit 0; }
 	fichier="$dossier/$horodatage.mp4"
 	notify-send -a wf-recorder -t 2500 "Enregistrement" "super + maj + impr pour arrêter"
 	wf-recorder -g "$zone" -f "$fichier" >/dev/null 2>&1
