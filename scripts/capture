@@ -1,6 +1,7 @@
 #!/bin/sh
 # Screenshots for the supercomputer.
 #   capture zone    mouse selection (slurp), windows offered on hover
+#   capture fenetre a window, and nothing else: slurp -r forbids free selection
 #   capture ecran   the focused output
 #   capture video   start / stop recording a region (wf-recorder)
 # Every capture is saved, copied to the clipboard and announced with a notification.
@@ -38,6 +39,17 @@ annoncer() { # $1 file, $2 title
 }
 
 case "${1:-zone}" in
+fenetre)
+	# -r : slurp n'accepte QUE les rectangles fournis sur l'entree standard, donc
+	# les fenetres. Sans lui, un clic tombant dans un interstice du layout en
+	# bulles (12 px) renvoie une selection libre de 1x2 px au lieu de s'accrocher.
+	zone="$(selection -r)" || exit 0
+	zone_valide "$zone" || exit 0
+	fichier="$dossier/$horodatage.png"
+	grim -g "$zone" "$fichier"
+	wl-copy --type image/png < "$fichier"
+	annoncer "$fichier" "Capture de fenêtre"
+	;;
 zone)
 	zone="$(selection)" || exit 0
 	zone_valide "$zone" || { notify-send -a grim -t 2000 "Capture annulée" "sélection trop petite"; exit 0; }
@@ -66,5 +78,5 @@ video)
 	printf 'file://%s' "$fichier" | wl-copy --type text/uri-list
 	annoncer "$fichier" "Vidéo enregistrée"
 	;;
-*) echo "usage : capture zone|ecran|video" >&2; exit 2 ;;
+*) echo "usage : capture zone|fenetre|ecran|video" >&2; exit 2 ;;
 esac
