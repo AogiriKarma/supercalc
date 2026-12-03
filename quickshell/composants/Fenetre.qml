@@ -44,14 +44,21 @@ Item {
 		deploiement = ouvre ? 1 : 0;
 	}
 
+	// `ouvre` starts at true and only takes the panel's value once its binding applies, which used
+	// to start a closing animation on every panel at startup. The panels stay visible while `anime`
+	// is true, so their transparent fullscreen surfaces sat on top of everything and ate the clicks.
+	// Nothing animates before the frame is complete, and a frame already closed is not closed again.
+	property bool pret: false
 	Component.onCompleted: {
 		if (animeALaCreation && ouvre && Theme.animations) { opacity = 0; deploiement = 0; ouverture.start(); }
 		else { opacity = ouvre ? 1 : 0; deploiement = ouvre ? 1 : 0; }
+		pret = true;
 	}
 	onOuvreChanged: {
 		ouverture.stop();
 		fermeture.stop();
-		if (!Theme.animations) { opacity = ouvre ? 1 : 0; deploiement = ouvre ? 1 : 0; return; }
+		const dejaFerme = !ouvre && opacity === 0 && deploiement === 0;
+		if (!pret || !Theme.animations || dejaFerme) { opacity = ouvre ? 1 : 0; deploiement = ouvre ? 1 : 0; return; }
 		if (ouvre) { opacity = 0; deploiement = 0; ouverture.start(); }
 		else fermeture.start();
 	}

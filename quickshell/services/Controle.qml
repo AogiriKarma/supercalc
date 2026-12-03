@@ -71,8 +71,14 @@ Singleton {
 	// --- sound ---
 	readonly property var sortie: Pipewire.defaultAudioSink
 	readonly property var entree: Pipewire.defaultAudioSource
-	readonly property var sorties: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
-	PwObjectTracker { objects: [root.sortie, root.entree].concat(root.sorties).filter(o => o) }
+	readonly property var puits: Pipewire.nodes.values.filter(n => n.isSink && !n.isStream && n.audio)
+	// The GPU exposes one HDMI sink per connector, plugged or not. WirePlumber
+	// refuses an unplugged one as default, so cycling onto it did nothing.
+	// Only a connected display reports its codecs (read from its ELD).
+	readonly property var sorties: puits.filter(n =>
+		!String(n.properties["device.profile.name"] ?? "").includes("HDMI")
+		|| n.properties["iec958.codecs"] !== undefined)
+	PwObjectTracker { objects: [root.sortie, root.entree].concat(root.puits).filter(o => o) }
 	function nomNoeud(n) { return n ? (n.nickname || n.description || n.name) : "aucune"; }
 	function sortieSuivante() {
 		if (sorties.length < 2) return;
